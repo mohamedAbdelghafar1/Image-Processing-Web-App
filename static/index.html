@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Image Processing · Web App</title>
+<style>
+  :root {
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #e5e8f0;
+    --card: #ffffff;
+    --accent: #4f46e5;
+    --accent-2: #7c3aed;
+    --sky: #0284c7;
+    --soft: #eef1fb;
+    --shadow: 0 18px 45px -28px rgba(17, 24, 39, .45);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1100px 500px at 8% -10%, #e6e9ff 0%, transparent 60%),
+      radial-gradient(900px 450px at 100% 0%, #e0f2fe 0%, transparent 55%),
+      #f5f6fb;
+  }
+
+  header {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 34px 26px 8px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    letter-spacing: -.02em;
+  }
+
+  .brand p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: .95rem;
+    max-width: 56ch;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--line);
+    font-size: .8rem;
+    font-weight: 600;
+    color: #4338ca;
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+  }
+
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 4px #dcfce7;
+  }
+
+  main.layout {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 18px 26px 48px;
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 18px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .card h2 {
+    margin: 0 0 4px;
+    font-size: .78rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------- upload ---------- */
+  .upload-card { padding: 18px; }
+
+  .dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 132px;
+    padding: 18px;
+    border: 2px dashed #c7ccdd;
+    border-radius: 14px;
+    background: #fafbff;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color .15s, background .15s, transform .15s;
+  }
+
+  .dropzone:hover,
+  .dropzone:focus-visible,
+  .dropzone.dragging {
+    border-color: var(--accent);
+    background: var(--soft);
+    outline: none;
+  }
+
+  .dropzone .icon {
+    width: 42px; height: 42px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: #e8eaff;
+    color: var(--accent);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .dropzone strong { font-size: .95rem; }
+  .dropzone small { color: var(--muted); font-size: .8rem; }
+
+  .file-meta {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: .82rem;
+    color: var(--muted);
+  }
+
+  .file-meta .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---------- controls ---------- */
+  .controls-card { padding: 18px; }
+
+  .field-label {
+    display: block;
+    margin: 14px 0 6px;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  select {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: .92rem;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #d7dbe8;
+    border-radius: 10px;
+    outline: none;
+  }
+
+  select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #e0e2ff; }
+
+  .sliders { margin-top: 4px; }
+
+  .slider { margin-top: 14px; }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: .82rem;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+
+  .slider-head output {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--accent);
+    background: #f1f2ff;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: .78rem;
+    min-width: 44px;
+    text-align: center;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  button {
+    font: inherit;
+    font-weight: 600;
+    border: 0;
+    border-radius: 11px;
+    padding: 11px 16px;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .12s, opacity .12s;
+  }
+
+  button:active { transform: translateY(1px); }
+
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  .primary {
+    flex: 1;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 12px 22px -12px rgba(79, 70, 229, .8);
+  }
+
+  .primary:hover:not(:disabled) { box-shadow: 0 16px 26px -12px rgba(79, 70, 229, .9); }
+
+  .ghost {
+    color: #374151;
+    background: #f4f5fa;
+    border: 1px solid #e1e4ef;
+  }
+
+  .secondary {
+    color: #fff;
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    box-shadow: 0 12px 22px -12px rgba(2, 132, 199, .7);
+    white-space: nowrap;
+  }
+
+  /* ---------- chain ---------- */
+  .pipeline {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .pipeline-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .8rem;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  .pipeline-head span:last-child {
+    font-weight: 500;
+    color: var(--muted);
+    font-size: .76rem;
+  }
+
+  ol.steps {
+    margin: 10px 0 0;
+    padding-left: 20px;
+    font-size: .82rem;
+    color: #374151;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 140px;
+    overflow: auto;
+  }
+
+  ol.steps:empty { display: none; }
+
+  /* ---------- bonus ---------- */
+  .bonus {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f0f9ff, #eef2ff);
+    border: 1px solid #dbeafe;
+  }
+
+  .bonus-head {
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #0369a1;
+    margin-bottom: 10px;
+  }
+
+  .bonus .row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bonus .inline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: .82rem;
+    color: #374151;
+  }
+
+  .bonus select { width: auto; padding: 7px 10px; font-size: .84rem; }
+
+  .bonus input[type="range"] { width: 100%; }
+
+  /* ---------- results ---------- */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    min-width: 0;
+  }
+
+  figure.panel {
+    margin: 0;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  figcaption .dim {
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #9ca3af;
+    font-size: .78rem;
+  }
+
+  .img-wrap {
+    display: grid;
+    place-items: center;
+    min-height: 260px;
+    border-radius: 12px;
+    background-color: #f8f9fd;
+    background-image:
+      linear-gradient(45deg, #eef0f7 25%, transparent 25%),
+      linear-gradient(-45deg, #eef0f7 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #eef0f7 75%),
+      linear-gradient(-45deg, transparent 75%, #eef0f7 75%);
+    background-size: 22px 22px;
+    background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+    overflow: hidden;
+  }
+
+  .img-wrap img {
+    display: block;
+    max-width: 100%;
+    max-height: 62vh;
+    object-fit: contain;
+  }
+
+  .img-wrap img[hidden] { display: none; }
+
+  .placeholder {
+    color: #9aa1b4;
+    font-size: .88rem;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .placeholder[hidden] { display: none; }
+
+  .download {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    transition: background .15s, opacity .15s;
+  }
+
+  .download:hover { background: #e0e5ff; }
+
+  .download.is-disabled {
+    pointer-events: none;
+    opacity: .45;
+  }
+
+  .status {
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: .88rem;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+
+  .status.error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+
+  .status[hidden] { display: none; }
+
+  .tip {
+    font-size: .78rem;
+    color: var(--muted);
+    line-height: 1.5;
+    padding: 0 4px;
+  }
+
+  @media (max-width: 1020px) {
+    main.layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .results { grid-template-columns: 1fr; }
+    .img-wrap { min-height: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Digital Image Processing · Web App</h1>
+    <p>Upload a JPG or PNG, choose the result you want, tune the sliders and compare the original with the result side by side.</p>
+  </div>
+  <span class="badge"><span class="dot"></span> FastAPI + NumPy</span>
+</header>
+
+<main class="layout">
+
+  <!-- ================= left column ================= -->
+  <aside class="sidebar">
+
+    <section class="card upload-card">
+      <h2>1 · Image</h2>
+      <label class="dropzone" id="dropzone" for="file" tabindex="0">
+        <span class="icon">↑</span>
+        <strong>Drop an image here or click to browse</strong>
+        <small>JPG or PNG · RGB or grayscale</small>
+      </label>
+      <input id="file" type="file" accept="image/png,image/jpeg" hidden>
+      <div class="file-meta">
+        <span class="name" id="fileName">No image selected</span>
+        <span id="fileSize"></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <h2>2 · What do you want to do?</h2>
+
+      <label class="field-label" for="filter">Goal</label>
+      <select id="filter">
+        <optgroup label="Basics">
+          <option value="grayscale">Convert to grayscale</option>
+          <option value="binary">Black &amp; white (binary)</option>
+          <option value="brightness">Brighter / darker</option>
+          <option value="gamma">Fix a dark / bright image (gamma)</option>
+        </optgroup>
+        <optgroup label="Noise &amp; blur">
+          <option value="blur_average">Blur / smooth (average filter)</option>
+          <option value="blur_gaussian">Blur / smooth (Gaussian)</option>
+          <option value="median">Remove noise (median filter)</option>
+        </optgroup>
+        <optgroup label="Edges &amp; objects">
+          <option value="edges">Detect edges (Sobel)</option>
+          <option value="segment_edges">Separate objects (edges + hole filling)</option>
+          <option value="segment_knn">Separate objects (colour KNN)</option>
+        </optgroup>
+      </select>
+
+      <div class="sliders" id="sliders"></div>
+
+      <div class="actions">
+        <button id="apply" class="primary" disabled>Apply</button>
+        <button id="reset" class="ghost" disabled>Reset</button>
+      </div>
+
+      <div class="pipeline">
+        <div class="pipeline-head">
+          <span>Applied chain</span>
+          <span id="pipelineEmpty">nothing yet</span>
+        </div>
+        <ol class="steps" id="steps"></ol>
+      </div>
+
+      <div class="bonus">
+        <div class="bonus-head">Bonus · add noise</div>
+        <div class="row">
+          <div class="inline">
+            <label for="noiseKind">Noise type</label>
+            <select id="noiseKind">
+              <option value="gaussian">Gaussian</option>
+              <option value="salt_pepper">Salt &amp; pepper</option>
+            </select>
+          </div>
+          <div>
+            <div class="inline">
+              <label for="noiseAmount">Amount</label>
+              <output id="noiseValue" for="noiseAmount">15</output>
+            </div>
+            <input id="noiseAmount" type="range" min="1" max="40" step="1" value="15">
+          </div>
+          <button id="noiseButton" class="secondary" disabled>Add noise to result</button>
+        </div>
+      </div>
+    </section>
+
+  </aside>
+
+  <!-- ================= right column ================= -->
+  <section class="stage">
+
+    <div class="status" id="status" role="alert" aria-live="polite" hidden></div>
+
+    <div class="results">
+      <figure class="card panel">
+        <figcaption>
+          <span>Original</span>
+          <span class="dim" id="origSize"></span>
+        </figcaption>
+        <div class="img-wrap">
+          <img id="originalImg" alt="Original image" hidden>
+          <div class="placeholder" id="originalPlaceholder">Upload an image to start</div>
+        </div>
+      </figure>
+
+      <figure class="card panel">
+        <figcaption>
+          <span>Result</span>
+          <a id="download" class="download is-disabled" download="result.png" aria-disabled="true">↓ Download PNG</a>
+        </figcaption>
+        <div class="img-wrap">
+          <img id="resultImg" alt="Processed result" hidden>
+          <div class="placeholder" id="resultPlaceholder">The result will appear here</div>
+        </div>
+      </figure>
+    </div>
+
+    <p class="tip">
+      Each <strong>Apply</strong> runs on the latest result, so filters can be chained
+      (for example: <em>Add noise → Median filter</em>). Use <strong>Reset</strong> to go back
+      to the uploaded image. All filters are implemented from scratch with NumPy.
+    </p>
+
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------ */
+  /*  Filter metadata: this is what builds the sliders dynamically.      */
+  /* ------------------------------------------------------------------ */
+  const FILTERS = {
+    grayscale: { label: "Convert to grayscale", sliders: [] },
+    binary: {
+      label: "Black & white (binary)",
+      sliders: [
+        { key: "threshold", label: "Threshold T", short: "T", min: 0, max: 255, step: 1, value: 128 }
+      ]
+    },
+    brightness: {
+      label: "Brighter / darker",
+      sliders: [
+        { key: "bias", label: "Brightness bias", short: "bias", min: -100, max: 100, step: 5, value: 30 }
+      ]
+    },
+    gamma: {
+      label: "Fix a dark / bright image",
+      sliders: [
+        { key: "gamma", label: "Gamma γ", short: "γ", min: 0.2, max: 3, step: 0.05, value: 1 }
+      ]
+    },
+    blur_average: {
+      label: "Blur / smooth (average)",
+      sliders: [
+        { key: "size", label: "Kernel size", short: "size", min: 3, max: 15, step: 2, value: 3 }
+      ]
+    },
+    blur_gaussian: {
+      label: "Blur / smooth (Gaussian)",
+      sliders: [
+        { key: "size", label: "Kernel size", short: "size", min: 3, max: 15, step: 2, value: 5 },
+        { key: "sigma", label: "Sigma σ", short: "σ", min: 0.3, max: 4, step: 0.1, value: 1.2 }
+      ]
+    },
+    median: {
+      label: "Remove noise (median)",
+      sliders: [
+        { key: "size", label: "Window size", short: "size", min: 3, max: 9, step: 2, value: 3 }
+      ]
+    },
+    edges: {
+      label: "Detect edges (Sobel)",
+      sliders: [
+        { key: "threshold", label: "Edge threshold (%)", short: "T", min: 0, max: 60, step: 1, value: 15 },
+        { key: "smooth_sigma", label: "Smoothing σ", short: "σ", min: 0, max: 3, step: 0.1, value: 1 }
+      ]
+    },
+    segment_edges: {
+      label: "Separate objects (edges)",
+      sliders: [
+        { key: "threshold", label: "Edge threshold (%)", short: "T", min: 2, max: 40, step: 1, value: 12 },
+        { key: "min_area", label: "Minimum object size (px)", short: "min area", min: 0, max: 5000, step: 50, value: 300 },
+        { key: "smooth_sigma", label: "Smoothing σ", short: "σ", min: 0.5, max: 3, step: 0.1, value: 1.2 }
+      ]
+    },
+    segment_knn: {
+      label: "Separate objects (colour KNN)",
+      sliders: [
+        { key: "k", label: "Neighbours k", short: "k", min: 1, max: 15, step: 2, value: 7 },
+        { key: "n_colors", label: "Colour classes", short: "classes", min: 2, max: 8, step: 1, value: 5 },
+        { key: "min_area", label: "Minimum region size (px)", short: "min area", min: 0, max: 5000, step: 100, value: 400 }
+      ]
+    }
+  };
+
+  /* ------------------------------------------------------------------ */
+  /*  Elements                                                           */
+  /* ------------------------------------------------------------------ */
+  const fileInput = document.getElementById("file");
+  const dropzone = document.getElementById("dropzone");
+  const fileName = document.getElementById("fileName");
+  const filterSelect = document.getElementById("filter");
+  const slidersEl = document.getElementById("sliders");
+  const applyBtn = document.getElementById("apply");
+  const resetBtn = document.getElementById("reset");
+  const stepsEl = document.getElementById("steps");
+  const pipelineEmpty = document.getElementById("pipelineEmpty");
+  const noiseKind = document.getElementById("noiseKind");
+  const noiseAmount = document.getElementById("noiseAmount");
+  const noiseValue = document.getElementById("noiseValue");
+  const noiseButton = document.getElementById("noiseButton");
+  const originalImg = document.getElementById("originalImg");
+  const originalPlaceholder = document.getElementById("originalPlaceholder");
+  const resultImg = document.getElementById("resultImg");
+  const resultPlaceholder = document.getElementById("resultPlaceholder");
+  const download = document.getElementById("download");
+  const origSize = document.getElementById("origSize");
+  const statusEl = document.getElementById("status");
+
+  /* ------------------------------------------------------------------ */
+  /*  State                                                              */
+  /* ------------------------------------------------------------------ */
+  const state = {
+    originalBlob: null,
+    currentBlob: null,
+    originalURL: null,
+    resultURL: null,
+    steps: [],
+    requestId: 0,
+    busy: false
+  };
+
+  /* ------------------------------------------------------------------ */
+  /*  Helpers                                                            */
+  /* ------------------------------------------------------------------ */
+  function formatBytes(bytes) {
+    if (!bytes && bytes !== 0) return "";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function showStatus(message, isError) {
+    statusEl.textContent = message;
+    statusEl.classList.toggle("error", Boolean(isError));
+    statusEl.hidden = false;
+  }
+
+  function clearStatus() {
+    statusEl.hidden = true;
+    statusEl.textContent = "";
+    statusEl.classList.remove("error");
+  }
+
+  function setBusy(busy) {
+    state.busy = busy;
+    applyBtn.disabled = busy || !state.currentBlob;
+    resetBtn.disabled = busy || !state.originalBlob;
+    noiseButton.disabled = busy || !state.currentBlob;
+    applyBtn.textContent = busy ? "Processing…" : "Apply";
+  }
+
+  function describe(name, params) {
+    const config = FILTERS[name];
+    if (!config) return name;
+    const details = (config.sliders || [])
+      .filter(function (slider) { return params[slider.key] !== undefined; })
+      .map(function (slider) { return slider.short + " " + params[slider.key]; });
+    return details.length ? config.label + " (" + details.join(", ") + ")" : config.label;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Sliders                                                            */
+  /* ------------------------------------------------------------------ */
+  function renderSliders() {
+    const config = FILTERS[filterSelect.value];
+    slidersEl.innerHTML = "";
+    if (!config) return;
+
+    (config.sliders || []).forEach(function (slider) {
+      const id = "slider-" + slider.key;
+      const row = document.createElement("div");
+      row.className = "slider";
+
+      const head = document.createElement("div");
+      head.className = "slider-head";
+      const label = document.createElement("label");
+      label.htmlFor = id;
+      label.textContent = slider.label;
+      const output = document.createElement("output");
+      output.htmlFor = id;
+      output.textContent = slider.value;
+      head.appendChild(label);
+      head.appendChild(output);
+
+      const input = document.createElement("input");
+      input.type = "range";
+      input.id = id;
+      input.min = slider.min;
+      input.max = slider.max;
+      input.step = slider.step;
+      input.value = slider.value;
+      input.dataset.key = slider.key;
+      input.addEventListener("input", function () {
+        output.textContent = input.value;
+      });
+
+      row.appendChild(head);
+      row.appendChild(input);
+      slidersEl.appendChild(row);
+    });
+  }
+
+  function readParams() {
+    const params = {};
+    const inputs = slidersEl.querySelectorAll("input[type=range]");
+    for (let i = 0; i < inputs.length; i += 1) {
+      params[inputs[i].dataset.key] = Number(inputs[i].value);
+    }
+    return params;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Image preview + result                                             */
+  /* ------------------------------------------------------------------ */
+  function loadFile(file) {
+    if (!file) return;
+    if (!file.type || file.type.indexOf("image/") !== 0) {
+      showStatus("Please choose a JPG or PNG image.", true);
+      return;
+    }
+
+    state.requestId += 1;
+    if (state.originalURL) URL.revokeObjectURL(state.originalURL);
+    if (state.resultURL) URL.revokeObjectURL(state.resultURL);
+
+    state.originalBlob = file;
+    state.currentBlob = file;
+    state.resultURL = null;
+    state.steps = [];
+    state.originalURL = URL.createObjectURL(file);
+    state.busy = false;
+
+    originalImg.src = state.originalURL;
+    originalImg.hidden = false;
+    originalPlaceholder.hidden = true;
+
+    resultImg.hidden = true;
+    resultImg.removeAttribute("src");
+    resultPlaceholder.hidden = false;
+
+    download.classList.add("is-disabled");
+    download.setAttribute("aria-disabled", "true");
+    download.removeAttribute("href");
+
+    fileName.textContent = file.name || "image";
+    document.getElementById("fileSize").textContent = formatBytes(file.size);
+    origSize.textContent = "";
+
+    const probe = new Image();
+    probe.onload = function () {
+      origSize.textContent = probe.naturalWidth + " × " + probe.naturalHeight + " px";
+    };
+    probe.src = state.originalURL;
+
+    renderSteps();
+    clearStatus();
+    setBusy(false);
+  }
+
+  function acceptResult(blob, label) {
+    if (state.resultURL) URL.revokeObjectURL(state.resultURL);
+    state.resultURL = URL.createObjectURL(blob);
+    state.currentBlob = blob;
+
+    resultImg.src = state.resultURL;
+    resultImg.hidden = false;
+    resultPlaceholder.hidden = true;
+
+    download.href = state.resultURL;
+    download.setAttribute("aria-disabled", "false");
+    download.classList.remove("is-disabled");
+
+    if (label) {
+      state.steps.push(label);
+      renderSteps();
+    }
+  }
+
+  function renderSteps() {
+    stepsEl.innerHTML = "";
+    state.steps.forEach(function (label) {
+      const li = document.createElement("li");
+      li.textContent = label;
+      stepsEl.appendChild(li);
+    });
+    pipelineEmpty.textContent = state.steps.length ? state.steps.length + " step" + (state.steps.length > 1 ? "s" : "") : "nothing yet";
+  }
+
+  function resetChain() {
+    if (!state.originalBlob) return;
+    state.requestId += 1;
+    state.currentBlob = state.originalBlob;
+    state.steps = [];
+    if (state.resultURL) URL.revokeObjectURL(state.resultURL);
+    state.resultURL = null;
+
+    resultImg.hidden = true;
+    resultImg.removeAttribute("src");
+    resultPlaceholder.hidden = false;
+
+    download.classList.add("is-disabled");
+    download.setAttribute("aria-disabled", "true");
+    download.removeAttribute("href");
+
+    renderSteps();
+    clearStatus();
+    setBusy(false);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  API call                                                           */
+  /* ------------------------------------------------------------------ */
+  async function runFilter(name, params, label) {
+    if (!state.currentBlob || state.busy) return;
+    const requestId = state.requestId;
+    setBusy(true);
+    clearStatus();
+
+    try {
+      const form = new FormData();
+      const uploadName = state.currentBlob.name || "image.png";
+      form.append("image", state.currentBlob, uploadName);
+      form.append("filter", name);
+      form.append("params", JSON.stringify(params));
+
+      const response = await fetch("/api/apply", { method: "POST", body: form });
+      if (requestId !== state.requestId) return;
+
+      if (!response.ok) {
+        let message = "Request failed (" + response.status + ").";
+        try {
+          const data = await response.json();
+          if (data && data.detail) {
+            message = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
+          }
+        } catch (ignored) { /* the body was not JSON */ }
+        throw new Error(message);
+      }
+
+      const blob = await response.blob();
+      if (requestId !== state.requestId) return;
+      acceptResult(blob, label);
+    } catch (error) {
+      if (requestId === state.requestId) {
+        showStatus(error.message || "Something went wrong. Is the server running?", true);
+      }
+    } finally {
+      if (requestId === state.requestId) setBusy(false);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Events                                                             */
+  /* ------------------------------------------------------------------ */
+  fileInput.addEventListener("change", function () {
+    loadFile(fileInput.files && fileInput.files[0]);
+    fileInput.value = "";
+  });
+
+  dropzone.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      fileInput.click();
+    }
+  });
+
+  ["dragenter", "dragover"].forEach(function (type) {
+    dropzone.addEventListener(type, function (event) {
+      event.preventDefault();
+      dropzone.classList.add("dragging");
+    });
+  });
+
+  ["dragleave", "drop"].forEach(function (type) {
+    dropzone.addEventListener(type, function (event) {
+      event.preventDefault();
+      dropzone.classList.remove("dragging");
+    });
+  });
+
+  dropzone.addEventListener("drop", function (event) {
+    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    if (file) loadFile(file);
+  });
+
+  filterSelect.addEventListener("change", renderSliders);
+
+  applyBtn.addEventListener("click", function () {
+    const name = filterSelect.value;
+    const params = readParams();
+    runFilter(name, params, describe(name, params));
+  });
+
+  resetBtn.addEventListener("click", resetChain);
+
+  noiseAmount.addEventListener("input", function () {
+    noiseValue.textContent = noiseAmount.value;
+  });
+
+  noiseKind.addEventListener("change", function () {
+    const salt = noiseKind.value === "salt_pepper";
+    noiseAmount.max = salt ? 30 : 60;
+    if (Number(noiseAmount.value) > Number(noiseAmount.max)) {
+      noiseAmount.value = noiseAmount.max;
+    }
+    noiseValue.textContent = noiseAmount.value;
+  });
+
+  noiseButton.addEventListener("click", function () {
+    const params = { kind: noiseKind.value, amount: Number(noiseAmount.value) };
+    const label = "Add " + (params.kind === "salt_pepper" ? "salt & pepper" : "Gaussian") +
+      " noise (" + noiseAmount.value + (params.kind === "salt_pepper" ? "%" : " σ") + ")";
+    runFilter("noise", params, label);
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  Init                                                               */
+  /* ------------------------------------------------------------------ */
+  renderSliders();
+  renderSteps();
+  setBusy(false);
+})();
+</script>
+</body>
+</html>
